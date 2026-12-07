@@ -44,8 +44,34 @@
 | 0x30-0x33 | RESULT0-RESULT3 | RO     | RESULT0 = bits [127:96], RESULT1 = bits [95:64], RESULT2 = bits [63:32], RESULT3 = bits [31:0]                                                                                                              | 0x00000000 (volatile)       |
 
 ## Operation
-<Programming sequence: what to write, in which order, how to
-know it has finished. Approximate latency.>
+
+### Programming sequence (AES-128 encryption)
+1. Write CONFIG (0x0a) = 0x1 → ENCDEC = 1 (encrypt), KEYLEN = 0 (AES-128).
+   Must be written before INIT: KEYLEN is sampled during key expansion.
+2. Write KEY0–KEY3 (0x10–0x13) with the 128-bit key (KEY0 = MSW).
+3. Write CTRL (0x08) = 0x1 → INIT (key expansion).
+4. Poll STATUS (0x09) until READY = 1.
+5. Write BLOCK0–BLOCK3 (0x20–0x23) with the plaintext (BLOCK0 = MSW).
+6. Write CTRL (0x08) = 0x2 → NEXT (process one block).
+7. Poll STATUS (0x09) until VALID = 1.
+8. Read RESULT0–RESULT3 (0x30–0x33) (RESULT0 = MSW).
+
+Steps 5–8 can be repeated for further blocks with the same key (one INIT per key).
+
+### Decryption
+Same sequence with CONFIG.ENCDEC = 0. Both datapaths share the round keys
+stored in `aes_key_mem`, so INIT is only required when the key changes.
+<!-- TODO: confirm by test -->
+
+### Latency
+- NEXT (AES-128): ~50 cycles (10 rounds × (4 S-box cycles + 1 round cycle)).
+- INIT: to be measured in simulation.
+
+### Decryption
+<Qué cambia respecto al cifrado>
+
+### Latency
+<Ciclos aproximados de INIT y de NEXT>
 
 ## Findings
 ### F1: RESULT is not latched
@@ -53,6 +79,7 @@ know it has finished. Approximate latency.>
 Status: hypothesis, to be reproduced by test.>
 
 ### F2: <encdec and keylen are written to CONFIG (0x0a, bits 0–1), but are read from CTRL (0x08, bits 2–3). Reading CONFIG always returns 0.>   
+
 
 ## Verification implications
 <For each finding: which test or check will confirm it.>

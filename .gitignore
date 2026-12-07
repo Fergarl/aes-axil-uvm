@@ -16,3 +16,6 @@ coverage_html/
 # --- Temp files ---
 *.swp
 *~
+
+# --- Private notes ---
+aes_core_qa.md
