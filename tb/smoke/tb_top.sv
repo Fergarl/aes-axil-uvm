@@ -11,11 +11,11 @@ module tb_top;
     endfunction
 
     virtual task run_phase(uvm_phase phase);
-      //      phase.raise_objection(this);
+      phase.raise_objection(this);
       #100ns;
       `uvm_info(get_type_name(), "Hello, UVM World!", UVM_LOW)
 
-      //      phase.drop_objection(this);
+      phase.drop_objection(this);
     endtask
 
   endclass

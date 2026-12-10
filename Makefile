@@ -20,4 +20,13 @@ obj_dir/V$(TOP): $(SRCS)
 	verilator $(VFLAGS) $(SRCS)
 
 clean:
-	rm -rf obj_dir
+	rm -rf obj_dir obj_axil *.fst
+
+
+AES_RTL = $(wildcard third_party/aes/src/rtl/*.v)
+RTL     = rtl/aes_axil_bridge.sv rtl/aes_axil_top.sv $(AES_RTL)
+
+.PHONY: axil_smoke
+axil_smoke:
+	verilator --binary -j 0 -Wno-fatal --trace-fst -Mdir obj_axil --top-module tb_axil_smoke $(RTL) tb/smoke/tb_axil_smoke.sv
+	./obj_axil/Vtb_axil_smoke
