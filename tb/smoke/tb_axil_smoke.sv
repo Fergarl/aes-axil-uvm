@@ -57,13 +57,14 @@ module tb_axil_smoke;
 
   task automatic axi_read(input logic [11:0] addr, output logic [31:0] data,
                           output logic [1:0] resp);
-    @(posedge aclk) araddr <= addr;
+    @(posedge aclk);
+    araddr  <= addr;
     arvalid <= 1'b1;
 
     do @(posedge aclk); while (!arready);
     arvalid <= 1'b0;
-
     rready  <= 1'b1;
+
     do @(posedge aclk); while (!rvalid);
     rready <= 1'b0;
     data = rdata;
