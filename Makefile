@@ -33,4 +33,4 @@ axil_smoke:
 
 	.PHONY: lint
 lint:
-	verilator --lint-only --timing -Wno-fatal +define+UVM_NO_DPI +incdir+$(UVM_HOME) +incdir+tb/uvm/agent $(UVM_HOME)/uvm_pkg.sv tb/uvm/agent/axil_if.sv tb/uvm/agent/axil_pkg.sv
+	verilator --lint-only --timing --timescale 1ns/1ps -Wno-fatal +define+UVM_NO_DPI +incdir+$(UVM_HOME) +incdir+tb/uvm/agent $(UVM_HOME)/uvm_pkg.sv tb/uvm/agent/axil_if.sv tb/uvm/agent/axil_pkg.sv

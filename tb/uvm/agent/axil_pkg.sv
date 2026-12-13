@@ -4,4 +4,6 @@ package axil_pkg;
   `include "axil_seq_item.sv"
   `include "axil_driver.sv"
   `include "axil_monitor.sv"
+  `include "axil_agent.sv"
+
 endpackage
