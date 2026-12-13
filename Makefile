@@ -30,3 +30,7 @@ RTL     = rtl/aes_axil_bridge.sv rtl/aes_axil_top.sv $(AES_RTL)
 axil_smoke:
 	verilator --binary -j 0 -Wno-fatal --trace-fst -Mdir obj_axil --top-module tb_axil_smoke $(RTL) tb/smoke/tb_axil_smoke.sv
 	./obj_axil/Vtb_axil_smoke
+
+	.PHONY: lint
+lint:
+	verilator --lint-only --timing -Wno-fatal +define+UVM_NO_DPI +incdir+$(UVM_HOME) +incdir+tb/uvm/agent $(UVM_HOME)/uvm_pkg.sv tb/uvm/agent/axil_if.sv tb/uvm/agent/axil_pkg.sv
