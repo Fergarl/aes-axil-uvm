@@ -1,6 +1,7 @@
 # --- Verilator: Compilation folders ---
 obj_dir/
 obj_axil/
+obj_uvm/
 
 # --- Waves ---
 *.vcd
