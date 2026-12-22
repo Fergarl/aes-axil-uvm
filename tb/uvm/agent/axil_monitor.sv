@@ -72,3 +72,10 @@ class axil_monitor extends uvm_monitor;
   endtask
 
 endclass
+
+
+
+
+
+
+

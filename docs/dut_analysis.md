@@ -74,12 +74,31 @@ stored in `aes_key_mem`, so INIT is only required when the key changes.
 <Ciclos aproximados de INIT y de NEXT>
 
 ## Findings
+
 ### F1: RESULT is not latched
-<What the code does (line 197), the concrete scenario, the impact.
-Status: hypothesis, to be reproduced by test.>
+- **What the code does:** `result_reg <= core_result;` (`aes.v`, line 197) runs every
+  cycle with no condition, so `result_reg` is just `core_result` delayed by one cycle.
+  `core_result` comes from a mux controlled by `encdec`.
+- **Scenario:** encrypt a block (CONFIG.ENCDEC = 1), wait for STATUS.VALID = 1, then
+  write CONFIG.ENCDEC = 0 without starting any operation. RESULT0-3 now return the
+  output of the decipher datapath, while STATUS.VALID stays 1.
+- **Impact:** software reads a result that is not the one it requested, with no
+  indication that it changed.
+- **Status:** hypothesis from code review, to be reproduced by a directed test.
 
-### F2: <encdec and keylen are written to CONFIG (0x0a, bits 0–1), but are read from CTRL (0x08, bits 2–3). Reading CONFIG always returns 0.>   
-
+### F2: CONFIG fields are not readable at the CONFIG address
+- **What the code does:** ENCDEC and KEYLEN are written to CONFIG (word 0x0a, bits 0-1),
+  but the read `case` has no entry for ADDR_CONFIG; they are only returned by CTRL
+  (word 0x08, bits 2-3).
+- **Impact:** reading CONFIG always returns 0. A driver that writes CONFIG and reads it
+  back to check the write concludes that the write failed.
+- **Status:** **reproduced** by `aes_f2_test` (expected to fail until the RTL is fixed).
+  Writing CONFIG = 0x1 and reading it back returns 0x00000000 with resp = OKAY;
+  CTRL reads 0x00000004.
 
 ## Verification implications
-<For each finding: which test or check will confirm it.>
+- **F1:** directed test `aes_f1_test` (planned): encrypt, wait for VALID, change
+  CONFIG.ENCDEC, read RESULT and compare with the ciphertext. An assertion
+  "RESULT stable while VALID = 1" would also catch it.
+- **F2:** directed test `aes_f2_test` (done). The RAL `uvm_reg_bit_bash_seq` is expected
+  to detect it as well, without a dedicated test.

@@ -40,3 +40,25 @@ class aes_read_id_test extends aes_base_test;
   endtask
 
 endclass
+
+class aes_f2_test extends aes_base_test;
+  `uvm_component_utils(aes_f2_test)
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  virtual task run_phase(uvm_phase phase);
+
+    aes_f2_config_readback_seq readback_seq;
+
+    readback_seq = aes_f2_config_readback_seq::type_id::create("readback_seq");
+    phase.raise_objection(this);
+    readback_seq.start(env.agent.sqr);
+    #100ns;
+    phase.drop_objection(this);
+
+
+  endtask
+
+endclass
